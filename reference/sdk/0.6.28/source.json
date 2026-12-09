@@ -1,0 +1,18 @@
+{
+  "source_commit": "ef0c8e9eed4aab8ee0c77f4b48ff802f638d5582",
+  "sdk_version": "0.6.28",
+  "runtime_version": "0.2.0-preview.42",
+  "sdk_tarball": "https://boss.hdslb.com/aigc-public/huasheng/flow/sdk/0.6.28/a67fdd13c38bf0470fed2e8580536374b77a6816ec3efd14acabc7f9535ad959/huasheng-flow-sdk-0.6.28.tgz",
+  "sdk_sha256": "a67fdd13c38bf0470fed2e8580536374b77a6816ec3efd14acabc7f9535ad959",
+  "sha256": {
+    "DEVELOPMENT.md": "b656be2eb0d32463a9ab0249bb4355dacf5f13cbebafa551b5aba28bc7c8f2de",
+    "DEVELOPMENT.en.md": "e13a005cc0204a72168733562682bc30e8f88dfc08f90b7769ae42095420ff78",
+    "PLUGIN-SPEC.md": "606464fcd63ada185c4318e2a41dc69ecf0b6a49f1186f1517b3bf520a1c29a7",
+    "PROJECT-SNAPSHOT.md": "009a6a06b43d3bdee00795e1c20f2dabb3563f57303fcf824cfea5db87fd05e7",
+    "PROJECT-SNAPSHOT.en.md": "fd139b326ba0803b077949e353acb83aa830c5f9eb104f382415149f766ea0e7",
+    "PLUGIN-SPEC.en.md": "8110d68dbaac90e2ecc9ffe2753b5f9cdb708e4d6dad7b3382b4ab8605b9b5e0",
+    "index.d.ts": "e1e864a8cb8664cc8301742e53bfd4708a766d1ca2347309b98d1c5860d70788",
+    "mt-project.d.ts": "7e6d794e09fb2675f9587dc93a4ae976c8dfc1004965a15270af8777f7c6cfdf",
+    "project-snapshot.d.ts": "0b4d06718da5d2e055926fc779d2fcab408229f2020f4438948bc33d182a2d5a"
+  }
+}

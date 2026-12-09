@@ -1,0 +1,23 @@
+{
+  "build": {
+    "command": "bun",
+    "args": [
+      "run",
+      "build"
+    ]
+  },
+  "files": [
+    "**"
+  ],
+  "exclude": [
+    "/*",
+    "!/huasheng-flow.json",
+    "!/.mcp.json",
+    "!/agents",
+    "!/dist",
+    "!/hooks",
+    "!/settings.json",
+    "!/skills",
+    "!/fonts"
+  ]
+}

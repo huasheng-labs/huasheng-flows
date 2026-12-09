@@ -1,0 +1,39 @@
+{
+  "source_commit": "e4bdb0e1325390998fc66daf04b7902eaaf55ece",
+  "sdk_version": "0.6.24",
+  "runtime_version": "0.2.0-preview.38",
+  "sdk_tarball": "https://boss.hdslb.com/aigc-public/huasheng/flow/sdk/0.6.24/dc3a7d80e60253bd9047296d108b3a837956fa6970ae7a7603d17806dcb16715/huasheng-flow-sdk-0.6.24.tgz",
+  "sdk_sha256": "dc3a7d80e60253bd9047296d108b3a837956fa6970ae7a7603d17806dcb16715",
+  "sha256": {
+    "DEVELOPMENT.md": "caf75d66305efdeca8b583c9d0a73f9a9b90d7429278205a4b6ea9c07a32bc3b",
+    "DEVELOPMENT.en.md": "78c1e6d43994da6d37f6b9e27245d8e71282070fa22922a61c0d09fe71f7d83f",
+    "PLUGIN-SPEC.md": "e7501de624fba8b3233f02912715023a09d0b460c82fc0b87781dfbbb0aaf16b",
+    "PROJECT-SNAPSHOT.md": "992d6469f56473f592b3da6d889787178384a36873561e79f0e9b3f19405ed95",
+    "index.d.ts": "55b292d0da644598cfbee797880e46b73d512d2a9e6312da2e7b7d571bfaf1d0",
+    "mt-project.d.ts": "7e6d794e09fb2675f9587dc93a4ae976c8dfc1004965a15270af8777f7c6cfdf",
+    "project-snapshot.d.ts": "9f2dd9636ee188539eab2f44a4ac5e316e828cae02abdb7236e5e5364eeba252"
+  },
+  "public_edits": {
+    "note": "Comments and wording that named internal services or storage were rewritten for the public copy; the same change is in the SDK source and ships in the next SDK release. Hashes in sha256 are of the original release files.",
+    "files": [
+      "DEVELOPMENT.en.md",
+      "DEVELOPMENT.md",
+      "PLUGIN-SPEC.en.md",
+      "PLUGIN-SPEC.md",
+      "PROJECT-SNAPSHOT.en.md",
+      "PROJECT-SNAPSHOT.md",
+      "index.d.ts",
+      "project-snapshot.d.ts"
+    ],
+    "sha256": {
+      "DEVELOPMENT.en.md": "60a3da59c26c6da1bd636f52093fc92103295a3ce5710e1cfba8f888a346125d",
+      "DEVELOPMENT.md": "188a5eb3028ccc358e576a0f076627006ff338ce9fddc730a1814a76340ca50f",
+      "PLUGIN-SPEC.en.md": "2c6db032d8f8ac2f501b11f6d350bda4c64ed35350b2675d40dbb17c9c963e3f",
+      "PLUGIN-SPEC.md": "27def5e9c1166c25a2baefe5d713cd5b0e154ed82c610865c1b47cfe097a41ee",
+      "PROJECT-SNAPSHOT.en.md": "fd139b326ba0803b077949e353acb83aa830c5f9eb104f382415149f766ea0e7",
+      "PROJECT-SNAPSHOT.md": "009a6a06b43d3bdee00795e1c20f2dabb3563f57303fcf824cfea5db87fd05e7",
+      "index.d.ts": "b0dfa7768c69dff5dd8db4d8c473610b42c496f5b892c3e18de33d8d8be5b848",
+      "project-snapshot.d.ts": "0b4d06718da5d2e055926fc779d2fcab408229f2020f4438948bc33d182a2d5a"
+    }
+  }
+}

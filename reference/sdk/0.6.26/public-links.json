@@ -1,0 +1,7 @@
+{
+  "kind": "obsolete_link_replacements",
+  "sha256": {
+    "PLUGIN-SPEC.en.md": "98e0d0788b6eee84d4255ac2b55646993763f7194830f8c391f51cf63e3ed599",
+    "PLUGIN-SPEC.md": "f9a4d913c4c0d13498821c3917c43f327208456d3769f97d2310687d35dbf936"
+  }
+}

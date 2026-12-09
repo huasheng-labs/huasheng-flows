@@ -1,0 +1,16 @@
+{
+  "name": "tier-list",
+  "displayName": "从夯到拉排行榜",
+  "version": "0.3.1",
+  "license": "MIT",
+  "description": "「从夯到拉」排行榜视频：给一篇口播稿或一个题目，查资料、拆物品和档位、配音、搜图抠图，出档位板动画成片",
+  "keywords": [
+    "从夯到拉",
+    "tier list",
+    "排行榜",
+    "锐评"
+  ],
+  "hs-thinking": {
+    "type": "enabled"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "news-brief",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "资讯快报：把当天的新闻做成竖屏快报的花生工作流示例",
+  "hs-thinking": {
+    "type": "adaptive"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "editorial_translations_not_in_sdk_archive",
+  "sdk_version": "0.6.24",
+  "sdk_sha256": "dc3a7d80e60253bd9047296d108b3a837956fa6970ae7a7603d17806dcb16715",
+  "files": {
+    "PLUGIN-SPEC.en.md": {
+      "source": "PLUGIN-SPEC.en.md",
+      "original": "PLUGIN-SPEC.md",
+      "original_sha256": "e7501de624fba8b3233f02912715023a09d0b460c82fc0b87781dfbbb0aaf16b",
+      "sha256": "859ecc9397fc3c47a4e8953fbcb94120591cc76737773caaf7d91de1a9d87605"
+    },
+    "PROJECT-SNAPSHOT.en.md": {
+      "source": "PROJECT-SNAPSHOT.en.md",
+      "original": "PROJECT-SNAPSHOT.md",
+      "original_sha256": "992d6469f56473f592b3da6d889787178384a36873561e79f0e9b3f19405ed95",
+      "sha256": "c8b18e05ae95b082a977564fa768de7178e7775b3114f5523caf66789f85ff7a"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "mcp_tool", "server": "flow", "tool": "inject_context", "input": {} }] }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "flow",
+            "tool": "guard_gen",
+            "input": { "path": "${tool_input.file_path}", "command": "${tool_input.command}" },
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

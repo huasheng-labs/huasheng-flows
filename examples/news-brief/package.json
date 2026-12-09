@@ -1,0 +1,24 @@
+{
+  "name": "news-brief",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "dev": "hs flow dev",
+    "pack": "hs flow pack"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "huasheng-flow-sdk": "https://boss.hdslb.com/aigc-public/huasheng/flow/sdk/0.6.28/a67fdd13c38bf0470fed2e8580536374b77a6816ec3efd14acabc7f9535ad959/huasheng-flow-sdk-0.6.28.tgz",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.14",
+    "typescript": "5.9.3"
+  }
+}

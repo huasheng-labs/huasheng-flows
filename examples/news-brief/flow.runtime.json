@@ -1,0 +1,8 @@
+{
+  "sdkSpec": "https://boss.hdslb.com/aigc-public/huasheng/flow/sdk/0.6.28/a67fdd13c38bf0470fed2e8580536374b77a6816ec3efd14acabc7f9535ad959/huasheng-flow-sdk-0.6.28.tgz",
+  "image": "ghcr.io/superlcr/huasheng-flow-runtime@sha256:dcc70738f40ae86c015230dac9097fa95d706f540dff076017277201ae954c41",
+  "imageId": "sha256:dcc70738f40ae86c015230dac9097fa95d706f540dff076017277201ae954c41",
+  "sdkVersion": "0.6.28",
+  "hostProtocol": 1,
+  "runtimeVersion": "0.2.0-preview.42"
+}

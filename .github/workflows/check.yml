@@ -1,0 +1,83 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Find projects
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.list.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        name: List examples/* and packages/* with a package.json
+        run: |
+          projects=$(for f in examples/*/package.json packages/*/package.json; do
+            [ -f "$f" ] && dirname "$f"
+          done | jq -R . | jq -sc .)
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+          echo "Projects: $projects"
+
+  project:
+    name: ${{ matrix.dir }}
+    needs: discover
+    if: needs.discover.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.discover.outputs.projects) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Type-check
+        run: |
+          if jq -e '.scripts.typecheck' package.json > /dev/null; then
+            bun run typecheck
+          elif [ -f tsconfig.json ]; then
+            bunx tsc --noEmit
+          else
+            echo "No typecheck script or tsconfig.json; skipping."
+          fi
+      - name: Test
+        run: |
+          if jq -e '.scripts.test' package.json > /dev/null; then
+            bun run test
+          elif find . -path ./node_modules -prune -o \( -name '*.test.ts' -o -name '*.test.js' -o -name '*.spec.ts' \) -print | grep -q .; then
+            bun test
+          else
+            echo "No tests; skipping."
+          fi
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Links, anchors, bilingual pairs and heading parity
+        run: node .github/scripts/check-docs.mjs
+
+  emphasis:
+    name: Markdown emphasis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bold markers that GitHub renders as literal asterisks
+        run: node .github/scripts/check-markdown-emphasis.mjs

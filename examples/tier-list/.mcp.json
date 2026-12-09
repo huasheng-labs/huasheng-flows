@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "flow": {
+      "command": "bun",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/flow.js"]
+    },
+    "provider": {
+      "command": "bun",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/provider.js"]
+    }
+  }
+}

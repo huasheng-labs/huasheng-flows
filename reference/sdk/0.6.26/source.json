@@ -1,0 +1,41 @@
+{
+  "source_commit": "c7c407a81699d66f1c7c469ae896ababd2604419",
+  "sdk_version": "0.6.26",
+  "runtime_version": "0.2.0-preview.40",
+  "sdk_tarball": "https://boss.hdslb.com/aigc-public/huasheng/flow/sdk/0.6.26/c585cb1cd0db27244334495da291df7572c13fe0d5eab4c0e590f10dfda71c4f/huasheng-flow-sdk-0.6.26.tgz",
+  "sdk_sha256": "c585cb1cd0db27244334495da291df7572c13fe0d5eab4c0e590f10dfda71c4f",
+  "sha256": {
+    "DEVELOPMENT.md": "c1ebc324a5dfe9a942f6f4475875cf180babca359d584964a46949dcaf728daa",
+    "DEVELOPMENT.en.md": "80a32dba74cd74b2bbba31830c9a3ab24c397b48b669a899821285a00f7fde8a",
+    "PLUGIN-SPEC.md": "326b4d6782e5a984409c128e72cf53cd626823c6ab0d608d4e52a0fc8f718318",
+    "PROJECT-SNAPSHOT.md": "992d6469f56473f592b3da6d889787178384a36873561e79f0e9b3f19405ed95",
+    "PROJECT-SNAPSHOT.en.md": "c8b18e05ae95b082a977564fa768de7178e7775b3114f5523caf66789f85ff7a",
+    "PLUGIN-SPEC.en.md": "cab60f8f26fb762d060975094bde1febeda13d12ddec59a99f5695b7f88eedb1",
+    "index.d.ts": "29aeb1ab77688f8f1db368400610b0294d047acb4f2f2e936a53ecef16645792",
+    "mt-project.d.ts": "7e6d794e09fb2675f9587dc93a4ae976c8dfc1004965a15270af8777f7c6cfdf",
+    "project-snapshot.d.ts": "9f2dd9636ee188539eab2f44a4ac5e316e828cae02abdb7236e5e5364eeba252"
+  },
+  "public_edits": {
+    "note": "Comments and wording that named internal services or storage were rewritten for the public copy; the same change is in the SDK source and ships in the next SDK release. Hashes in sha256 are of the original release files.",
+    "files": [
+      "DEVELOPMENT.en.md",
+      "DEVELOPMENT.md",
+      "PLUGIN-SPEC.en.md",
+      "PLUGIN-SPEC.md",
+      "PROJECT-SNAPSHOT.en.md",
+      "PROJECT-SNAPSHOT.md",
+      "index.d.ts",
+      "project-snapshot.d.ts"
+    ],
+    "sha256": {
+      "DEVELOPMENT.en.md": "461be69ef7b947d3d933b0b22474fb01f395ce38fbb33007a392b008cfe140f8",
+      "DEVELOPMENT.md": "3abad72fc9a24327b254f72482caee473b85abb71684d4c286473c61eac0cb61",
+      "PLUGIN-SPEC.en.md": "564be3572608c0029e93420ff22400f2657e42d3db032da8a4e81e0a26081d66",
+      "PLUGIN-SPEC.md": "026af91feeff6fd260d7442c936050a53e97ecdcb46a72571e05780cac65b488",
+      "PROJECT-SNAPSHOT.en.md": "fd139b326ba0803b077949e353acb83aa830c5f9eb104f382415149f766ea0e7",
+      "PROJECT-SNAPSHOT.md": "009a6a06b43d3bdee00795e1c20f2dabb3563f57303fcf824cfea5db87fd05e7",
+      "index.d.ts": "84033318c3023d38e15c2871acc5d840296c0cd8b966e639f9ab9510f1ad5e81",
+      "project-snapshot.d.ts": "0b4d06718da5d2e055926fc779d2fcab408229f2020f4438948bc33d182a2d5a"
+    }
+  }
+}
