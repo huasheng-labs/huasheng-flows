@@ -42,7 +42,7 @@ macOS / Linux: curl -fsSL https://raw.githubusercontent.com/huasheng-labs/huashe
 Windows PowerShell: irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex
 Windows CMD: powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex"
 
-Then connect hs to the client you are running in: if you are DeepSeek Harness, clone https://github.com/huasheng-labs/huasheng-cli.git to ~/huasheng-cli and install its dsh/ directory as a plugin (use plugin_manager install_bundle if you have it, otherwise tell me to choose that directory in Plugins → Add plugin); in any other client run hs docs read connect and follow it. Tell me if I need to start a new session. Next run hs auth login and give me the sign-in address so I can approve it in my browser. Finally run hs account to check my account and credit balance. Do not create any video or spend credits in this step.
+Then connect hs to the client you are running in: if you are DeepSeek Harness, install the Huasheng plugin github:huasheng-labs/dsh-huasheng (use plugin_manager install_bundle if you have it, otherwise tell me to enter that address under Plugins → Add plugin in the sidebar) and remind me to restart DeepSeek Harness; in any other client run hs docs read connect and follow it. Tell me if I need to start a new session. Next run hs auth login and give me the sign-in address so I can approve it in my browser. Finally run hs account to check my account and credit balance. Do not create any video or spend credits in this step.
 ```
 
 **Hands-on:**
