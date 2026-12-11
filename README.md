@@ -42,7 +42,7 @@ macOS / Linux：curl -fsSL https://raw.githubusercontent.com/huasheng-labs/huash
 Windows PowerShell：irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex
 Windows CMD：powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/huasheng-labs/huasheng-cli/main/install.ps1 | iex"
 
-装好后把 hs 接入你所在的客户端：如果你是 DeepSeek Harness，安装花生插件 github:huasheng-labs/dsh-huasheng（有 plugin_manager 就用 install_bundle，否则让我在左侧栏「插件」→「添加插件」里填这个地址），装好后提醒我重启 DeepSeek Harness；其他客户端运行 hs docs read connect --lang zh，按里面的说明接入。需要重开会话就告诉我。然后运行 hs auth login，把登录地址给我，由我在浏览器里确认。最后用 hs account 查一次我的账号和积分余额，确认能用。这一步不要创建视频，也不要花积分。
+装好后运行 hs docs read connect --lang zh，按里面的说明把 hs 接入你所在的客户端（DeepSeek Harness、Claude Code、Codex 等），需要重开会话就告诉我。然后运行 hs auth login，把登录地址给我，由我在浏览器里确认。最后用 hs account 查一次我的账号和积分余额，确认能用。这一步不要创建视频，也不要花积分。
 ```
 
 **自己动手**：
