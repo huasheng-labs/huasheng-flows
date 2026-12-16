@@ -1,24 +1,42 @@
-# Huasheng Flow Handbook
+![Huasheng Flow Handbook · Inside a mechanical watch](.github/assets/studio.webp)
 
-[简体中文](README.md) · **English**
+<div align="center">
 
-A Flow turns your creative process into a workflow you can reuse for every episode. Change the topic and your Flow still follows your script guidelines, waits for your approval and produces the video.
+Turn the way you make one episode into a **Flow** you can reuse for the next.
 
-**[Build your first Flow](docs/tutorials/quickstart.en.md)** · [Find a task guide](docs/README.en.md) · [Look up SDKs and specifications](reference/README.en.md)
+**[Start](docs/tutorials/quickstart.en.md)** · [Guides](docs/README.en.md) · [SDK](reference/README.en.md) · <sub>[简体中文](README.md) · **English**</sub>
 
-Just want to make a video? [Use a published Flow](https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/videos/with-a-flow.en.md) without setting up a development project.
+</div>
 
 ## Take it apart
 
-Imagine a series that takes apart a different everyday object in each episode. Use [this mechanical watch video](https://www.huasheng.cn/studio/53) for inspiration. Its source code isn't included here. Send the following prompt and all three inputs to your AI assistant for a text-only rehearsal.
+[What makes a watch tick?](https://www.huasheng.cn/studio/53) If the next episode featured a pen, which shots would you keep?
 
-> Start by showing the object in motion. Take it apart to explain how it works, then put it back together and replay the action. Preserve any final script I supply word for word. Show me the storyboard and wait for my approval before production. Draft each of the three examples below without signing in to Huasheng, creating a project or spending credits.
->
-> 1. **A mechanical watch.** Start with the ticking second hand, take the movement apart, then return to the watch face.
-> 2. **Switch to a retractable pen.** Keep the three shots in the same order, but change the visuals. Ask for reference material if the mechanism is unclear.
-> 3. **Use this final script.** “Slow down. Watch what happens inside the pen one more time.” Keep both sentences without adding a third to fill three shots.
+Try these rules with an AI assistant. The video is an example. Its source code isn't included here.
+
+```text
+Plan a Huasheng Flow.
+Show an object in motion.
+Open it up, explain it,
+reassemble it and replay.
+Keep final scripts intact.
+Wait for storyboard approval.
+No login, projects or costs.
+
+1. Film a watch. Start with
+   the second hand ticking.
+2. Switch to a pen. Use new
+   shots in the same order.
+   If unsure, ask for help.
+3. Keep just these two lines
+   across all three shots.
+   “Slow down. Watch inside
+   the pen one more time.”
+```
 
 Ready to turn the rules into a project? [Install hs](https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/install.en.md), optionally [connect a coding assistant](https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/connect.en.md), then follow the [starter tutorial](docs/tutorials/quickstart.en.md) to create, edit and test your Flow. **Creating projects and chatting on the development page cost credits.**
+
+Just making a video? [Use an existing Flow with hs](https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/videos/with-a-flow.en.md).
 
 ## Already have a project?
 

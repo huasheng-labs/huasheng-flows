@@ -1,24 +1,36 @@
-# 花生 Flow 开发手册
+![花生 Flow 开发手册 · 花生在工作台上观察机械表](.github/assets/studio.webp)
 
-[English](README.en.md) · **简体中文**
+<div align="center">
 
-Flow 把你的创作方法变成可以反复运行的工作流。换个题目，花生依然按你的规则写稿、等你确认、制作成片。
+把每一集的拍法写进 **Flow**。
 
-**[做第一个工作流](docs/tutorials/quickstart.md)** · [按功能找做法](docs/README.md) · [查 SDK 与规格](reference/README.md)
+**[第一课](docs/tutorials/quickstart.md)** · [指南](docs/README.md) · [SDK](reference/README.md) · <sub>[English](README.en.md) · **简体中文**</sub>
 
-只想用一个已有的工作流拍视频？[直接用它出片](https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/videos/with-a-flow.md)，不需要先写工程。
+</div>
 
 ## 拆开看一眼
 
-一个栏目，每期拆开一件日用品。[机械表样片](https://www.huasheng.cn/studio/53)只供参考，本仓库不含它的源码。把下面这段和三个输入一起发给 AI 助手，先做文字演练。
+[机械表的秒针为什么会动？](https://www.huasheng.cn/studio/53) 如果下一集讲圆珠笔，你会保留哪几个镜头？
 
-> 看到一个物件，先拍动作，再拆开讲原理，最后装回去重放。给了定稿就保留原文。先给我看分镜，等我点头再制作。请用下面三个输入试写，不登录花生、不创建项目、不花积分。
->
-> 1. **机械表。** 从秒针走动开始，拆开机芯，再回到表盘。
-> 2. **换成圆珠笔。** 保留三镜顺序，镜头全换。结构不明确时先要资料。
-> 3. **给两句定稿。** “慢一点。再看一次，藏在笔杆里的动作。” 保留这两句，别为了凑三镜再加一句。
+试着把下面的规则交给 AI 助手。样片只供参考，这里没有收录它的源码。
+
+```text
+做一个拆解日用品的花生 Flow。
+拍动作，拆开讲原理，装回去重放。
+给了定稿就逐字保留，分镜等我确认。
+只写文字，不登录、不建项目、不花积分。
+
+先拍机械表，从秒针走动开始。
+再换成圆珠笔，保留顺序，重写镜头。
+结构不清楚时先问我要资料。
+最后试试这两句定稿，不加台词。
+“慢一点。
+再看一次，藏在笔杆里的动作。”
+```
 
 准备把规则写进工程时，先[安装 hs](https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/install.md)，需要时[接入编程助手](https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/connect.md)，再按[默认模板教程](docs/tutorials/quickstart.md)创建、修改和验证。**在开发页创建项目和对话会消耗积分。**
+
+只想按现成的拍法出片？[用 hs 运行已有的 Flow](https://github.com/huasheng-labs/huasheng-cli/blob/main/docs/videos/with-a-flow.md)。
 
 ## 已经有一个工程
 
