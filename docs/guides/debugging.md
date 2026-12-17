@@ -87,19 +87,27 @@ hs flow ［dev、pack 或 publish］ 报了 ［错误码］，完整输出是：
 
 ## 校验失败
 
-如果 `notifyFlowProjectUpdated()` 抛出 `SNAPSHOT_REJECTED`，先看报错中的字段路径。模型调用 `notify_flow_project_updated` 时，原因写在工具结果里。
+`notifyFlowProjectUpdated()` 或模型的 `notify_flow_project_updated` 返回错误时，快照被拒了。原因里有字段路径和哪里错了：
 
-1. 按字段路径对照[快照校验规则](snapshot.md#校验与拒收)。例如单句 `start >= end` 会导致校验失败，句子之间重叠只会提示。
-2. 如果已采纳但保存失败（`stage` 为 `persist`），检查上传的媒体能否读取。可以从开发输出或可选回调 `onSnapshotRejected` 中查看原因。
-3. 修正源数据，递增 `revision`，保存后再次通知平台读取。
+**常见校验问题：**
+
+| 问题 | 错误消息 |
+|---|---|
+| 缺 `id`、`composition.size` 或 `composition.duration` | 字段路径和「is required」 |
+| `revision` 减小了 | 「revision must not decrease」 |
+| 媒体地址不合法（不是 https、读不到的域名） | 节点名和「invalid media URL」 |
+| `presentation.chapter.chapters` 没升序 | 「chapters must be ascending and within duration」 |
+| `presentation.scripts.cues` 重叠或 `start >= end` | 「cues must not overlap」 |
+
+检查错误消息，改项目文件，再通知一次。dev 期间，终端和浏览器 Trace 页会显示原因。在 provider 上实现 `onSnapshotRejected` 来记录开发时的每次拒收（见[项目快照](snapshot.md)）。
 
 **交给 AI**：给助手被拒的字段路径和最小脱敏样例，不要贴整个项目或带签名的媒体链接。例如：
 
 ```text
-快照被拒：［错误消息和字段路径，比如第二句文稿的起止时间相同］。找到写入这些字段的代码，先用一份最小样例写个测试复现，再修写入逻辑，不要重新生成素材。接口以项目锁定版本的 node_modules/huasheng-flow-sdk/docs/PROJECT-SNAPSHOT.md 和类型声明为准。改完跑 bun test 和 bun run typecheck，告诉我改了哪里。
+快照被拒：［错误消息和字段路径，比如两条文稿时间重叠］。找到写入这些字段的代码，先用一份最小样例写个测试复现，再修写入逻辑，不要重新生成素材。接口以项目锁定版本的 node_modules/huasheng-flow-sdk/docs/PROJECT-SNAPSHOT.md 和类型声明为准。改完跑 bun test 和 bun run typecheck，告诉我改了哪里。
 ```
 
-确认样例通过，并在下一次被采纳的快照里核对两句文稿出现的时间。
+确认样例通过，并在下一次被采纳的快照里核对两句文稿出现的时间；仅仅构建成功不能说明问题已经解决。
 
 **dev 期间会花积分**
 

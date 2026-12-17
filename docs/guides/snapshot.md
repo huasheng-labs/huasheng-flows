@@ -6,11 +6,11 @@
 
 ## 快照约定
 
-以[资讯快报示例](https://github.com/huasheng-labs/huasheng-flows/blob/main/examples/news-brief/src/project.ts)为例，`load` 读取项目文件。`src/provider.ts` 里的 `getSnapshot()` 用这一次读取的内容生成时间线和编辑页展示数据。
+`getSnapshot()` 是 `src/provider.ts` 里 `FlowProjectProvider` 上的方法：
 
 ```ts
 import { serveFlowProject, type FlowProjectProvider } from 'huasheng-flow-sdk'
-import { load, toMt, presentation } from './project.ts'
+import { load, toMt } from './project.ts'
 
 const provider: FlowProjectProvider = {
   async getSnapshot() {
@@ -18,7 +18,10 @@ const provider: FlowProjectProvider = {
     return {
       revision: doc.revision,
       timeline: toMt(doc),
-      presentation: presentation(doc),
+      presentation: {
+        chapter: { chapters: [12.5, 40] },
+        scripts: { cues: [{ start: 0, end: 2.4, text: '第一句' }] },
+      },
     }
   },
 }
@@ -32,7 +35,7 @@ await serveFlowProject(provider)
 |---|---|---|
 | `revision` | number | 非负整数，不会减小。数据变了就增加它 |
 | `timeline` | MTProject | 视频：决定预览和导出。必填字段：`id`、`composition.size`、`composition.duration` |
-| `presentation` | object | 可选。分段（`chapters: number[]`，升序切分点，不含 0 和片尾）和文稿（`scripts.cues`，每句 `{start, end, text}`，建议按起点排序、避免重叠） |
+| `presentation` | object | 可选。分段（`chapters: number[]`，升序切分点，不含 0 和片尾）和文稿（`scripts.cues`，每句 `{start, end, text}`，排序且不重叠） |
 
 每次调用都从项目文件推导快照；不要单独存一份「已发布」副本。新项目还没有分镜时，返回一个合法的空时间线。`null` 明确表示没有快照；页面停在全屏对话。读错误时抛异常而不是返回 `null`，让平台保留上一版有效快照。
 
@@ -56,7 +59,7 @@ await serveFlowProject(provider)
 
 **第 2 步：逐镜替换占位**
 
-配音好了，在独立音轨上添加 `audio` 节点并更新时长，保留画面轨上的占位。画面好了，把占位换成带 `src` 的 `video` 或 `image` 节点。每次替换后都保存并通知。
+配音好了，把占位换成 audio 节点，更新时长。画面好了，把占位换成带 `src` 的 `video` 或 `image` 节点。每次替换后都保存并通知。
 
 **第 3 步：标记失败**
 
@@ -85,30 +88,36 @@ await serveFlowProject(provider)
 
 ## 校验与拒收
 
-SDK 在返回快照前校验字段。平台采纳前检查媒体地址，采纳后再在后台保存。排查时先看失败发生在哪一步。
+SDK 在返回快照前校验。不合格的快照被拒收；页面停在上一版。原因返回给 `notifyFlowProjectUpdated()` 的调用方。
 
-| 检查项 | 核对方法 |
+常见校验失败：
+
+| 问题 | 错误 |
 |---|---|
-| 项目 | 提供 `timeline.id`、`timeline.composition.size` 和 `timeline.composition.duration`。每次项目数据变化都要递增 `revision`。 |
-| 媒体 | 云端使用平台支持的 HTTPS 地址。本地文件先上传，再把返回的 `url` 写进快照。 |
-| 分段 | `presentation.chapter.chapters` 中的切分点必须严格递增，排除 0 和片尾。 |
-| 文稿 | `presentation.scripts.cues` 每句都要满足 `0 <= start < end`。句子之间重叠或乱序只会提示，快照仍可被采纳。 |
+| 缺必填字段（`id`、`composition.size`、`composition.duration`） | 字段路径和「is required」 |
+| `revision` 减小了 | 「revision must not decrease」 |
+| 地址不合法（不是 https、读不到的域名） | 节点名和「invalid media URL」 |
+| `presentation.chapter.chapters` 没升序或超出范围 | 「chapters must be ascending and within duration」 |
+| `presentation.scripts.cues` 重叠或 `start >= end` | 「cues must not overlap」 |
 
-**交给 AI**　把下面的任务交给编程助手。
+**交给 AI**：把这段发给编程助手：
 
 ```text
-请在 src/provider.ts 调用 serveFlowProject(provider) 前添加 onSnapshotRejected 回调，把事件的 version、stage 和 reason 输出到 stderr，保持项目数据不变。以项目锁定的 huasheng-flow-sdk 类型为准。在 hs flow shell 里执行 bun run typecheck。
+请在 src/provider.ts 的 provider 上实现 onSnapshotRejected，把每次拒收的 error.message 和 error.detail 记进日志（用 SDK 的 log 或 stderr），不要在回调里改项目数据。签名以 node_modules/huasheng-flow-sdk/ 里锁定版本的类型声明为准。改完在 hs flow shell 里跑 bun run typecheck。
 ```
 
-**自己动手**　在上面的示例中，调用 `serveFlowProject(provider)` 之前给 provider 添加可选回调。
+**自己动手**：在 provider 上实现 `onSnapshotRejected` 来看开发时的拒收：
 
 ```ts
-provider.onSnapshotRejected = ({ version, stage, reason }) => {
-  console.error('Snapshot', version, stage, reason)
+const provider: FlowProjectProvider = {
+  async getSnapshot() { /* ... */ },
+  async onSnapshotRejected(error, context) {
+    console.error('快照被拒：', error.message, error.detail)
+  },
 }
 ```
 
-`adopt` 表示平台没有采纳这版快照。根据 `reason` 中的字段位置修正写入逻辑。`persist` 表示平台已采纳，但后台保存失败。先检查上传的文件是否存在、能否读取。平台已记录原因，避免再用 `log.*` 重复上报。
+这个回调是可选的；它只记录拒收。把项目文件改对，让下一版快照合法。
 
 ## 接下来读什么
 

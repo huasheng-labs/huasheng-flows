@@ -6,41 +6,38 @@
 
 ## TTS 和配音
 
-**SDK 函数**　`listVoices`、`tts`
+**SDK 函数：** `tts()`、`listVoices()`
 
-**模型工具**　`mcp__huasheng-tools__list_voices`、`mcp__huasheng-tools__tts`
+**模型工具：** `tts`、`list_voices`
 
-用户创建项目时已选音色，就让模型把首轮消息里的 `voice_id` 和 `voice_type` 传给你的工具。否则可以先用 `publicVoiceOptions()` 列出公共音色。用户选好音色并同意花积分合成后，在工具处理函数里调用 `narrate`。
+两者调同一个平台服务。插件代码（`src/flow.ts`）里用 SDK 函数；模型直接调工具。
 
 ```ts
-import { listVoices, tts } from 'huasheng-flow-sdk'
+import { tts, listVoices } from 'huasheng-flow-sdk'
 
-export async function publicVoiceOptions() {
-  const { voices } = await listVoices({ voice_type: 0 })
-  return voices.flatMap(({ name, voice_type, engines }) =>
-    engines.map(({ voice_id, model_name, preview_url }) =>
-      ({ name, voice_type, voice_id, model_name, preview_url }))
-  )
-}
+// 选音色：公共音色按近期使用人数从高到低排，越靠前越常用
+const { voices } = await listVoices({ voice_type: 0 })
+const voice = voices[0]!
+// engines 是这个音色可选的合成版本，第一项是推荐版本
+const engine = voice.engines[0]!
 
-export async function narrate(text: string, voice_id: number, voice_type: 0 | 1) {
-  const { audio_url, duration_ms, srt } = await tts({
-    text, voice_id, voice_type, subtitle: true,
-  })
-  const seconds = duration_ms !== undefined && duration_ms > 0
-    ? duration_ms / 1000
-    : undefined
-  return { audio_url, seconds, srt }
-}
+// 拿配音和字幕
+const result = await tts({
+  text: 'When lightning strikes...',
+  voice_id: engine.voice_id,
+  voice_type: voice.voice_type,
+  subtitle: true,
+})
+// result.audio_url (7 天后过期)
+// result.duration_ms
+// result.srt (subtitle: true 时返回字幕字符串)
 ```
 
-- `voice_type` 为 `0` 表示公共音色，`1` 表示用户本人的克隆音色。把选中的 `engines[].voice_id`（数字）和所属音色的 `voice_type` 一起传入。
-- 公共音色按近期使用人数降序排列。每个音色的第一个合成版本是推荐版本。精准自然版、情感充沛版、标准朗读版的价格依次降低，英文朗读推荐前两种。
-- 免费试听用预录样音 `preview_url`，保留完整签名。没有这个字段时提示暂无样音。调用 `tts` 会花积分。
-- `duration_ms` 是可选字段。若 `seconds` 缺失，先测量音频时长再安排分镜。配音、时长和字幕已按所选语速处理，避免再次变速。
-- `subtitle: true` 表示请求 SRT 字幕。字幕生成失败时，仍可能收到音频，此时没有 `srt` 字段。
+- `voice_id` 是数字，取自 `engines[].voice_id`：选哪个合成版本，就传那一项的 `voice_id`。
+- 合成版本影响音质和计费：精准自然版、情感充沛版、标准朗读版，价格依次降低。英文朗读推荐用精准自然版或情感充沛版。
+- 只是让用户试听、比较音色时，用 `engines[].preview_url`（预录样音，不扣花生米），不要为试听调 `tts()`。
 
-`audio_url` 是有效期为 7 天的签名地址。把完整地址写进项目文件和快照，在过期前提交快照，平台采纳后会将音频转存到长期存储。
+`audio_url` 7 天后过期。原样写进项目文件和快照；平台收到快照时转成永久存储。
 
 要改分镜时长，可以让编程助手从配音结果入手。**交给 AI**：
 

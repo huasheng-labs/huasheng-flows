@@ -101,9 +101,10 @@ This updates `package.json` and `bun.lock` together. Restart dev so hs installs 
 | --- | --- | --- |
 | `CLAUDE_PLUGIN_ROOT` | Current Flow code and assets | Resolve bundled files using this variable. Typically `/plugin` in the local dev container. |
 | `CLAUDE_PROJECT_DIR` | Current video project | Save `doc.json`, assets and production progress. The local default is `~/.hs/projects/<uuid>`. |
-| `FLOW_USER_DIR` | Shared data for one user | Save series preferences when provided by the Runtime. The local default is `~/.hs/users/<uid>`. |
+| `FLOW_USER_DIR` | One user's cross-project data for this Flow | Save series preferences when provided by the Runtime; other Flows cannot read or write it. Locally it is `~/.hs/users/<uid>/plugin-memory-data/<Flow ID>/data`. |
+| `FLOW_SHARED_USER_DIR` | One user's data shared by all the Flows you publish | Write images or videos here when one of your Flows saves them for another of your Flows; other authors cannot read or write it. Locally every Flow shares `~/.hs/users/<uid>/plugin-shared-data/local`. |
 
-Read environment variables in code rather than hardcoding these paths. If `FLOW_USER_DIR` is empty, keep settings within the project. When available, use a subdirectory per Flow ID and protect concurrent writes with a lock or atomic update. Tools and editor actions can also write to a project concurrently. The default starter's `update` rereads the file under a lock before saving.
+Read environment variables in code rather than hardcoding these paths. If `FLOW_USER_DIR` is empty, keep settings within the project; if `FLOW_SHARED_USER_DIR` is empty, do not share. Both directories can be written concurrently (`FLOW_SHARED_USER_DIR` also by several of your Flows at once), so use a lock or atomic update. Tools and editor actions can also write to a project concurrently. The default starter's `update` rereads the file under a lock before saving.
 
 ## Where to go next
 

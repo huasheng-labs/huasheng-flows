@@ -6,41 +6,38 @@ Synthesis costs credits. Use recorded samples to pick a voice, then time the vis
 
 ## TTS and narration
 
-**SDK functions** · `listVoices` and `tts`
+**SDK functions:** `tts()`, `listVoices()`
 
-**Model tools** · `mcp__huasheng-tools__list_voices` and `mcp__huasheng-tools__tts`
+**Model tools:** `tts`, `list_voices`
 
-If the user picked a voice when creating the project, pass the `voice_id` and `voice_type` from the first message to your tool. Otherwise, use `publicVoiceOptions()` to offer public voices. Call `narrate` from the tool handler once the user has chosen a voice and wants to spend credits on synthesis.
+Both call the same platform service. Use SDK functions in plugin code (`src/flow.ts`); the model calls tools directly.
 
 ```ts
-import { listVoices, tts } from 'huasheng-flow-sdk'
+import { tts, listVoices } from 'huasheng-flow-sdk'
 
-export async function publicVoiceOptions() {
-  const { voices } = await listVoices({ voice_type: 0 })
-  return voices.flatMap(({ name, voice_type, engines }) =>
-    engines.map(({ voice_id, model_name, preview_url }) =>
-      ({ name, voice_type, voice_id, model_name, preview_url }))
-  )
-}
+// Pick a voice: public voices are sorted by recent number of users, most used first
+const { voices } = await listVoices({ voice_type: 0 })
+const voice = voices[0]!
+// engines are the synthesis versions this voice offers; the first is recommended
+const engine = voice.engines[0]!
 
-export async function narrate(text: string, voice_id: number, voice_type: 0 | 1) {
-  const { audio_url, duration_ms, srt } = await tts({
-    text, voice_id, voice_type, subtitle: true,
-  })
-  const seconds = duration_ms !== undefined && duration_ms > 0
-    ? duration_ms / 1000
-    : undefined
-  return { audio_url, seconds, srt }
-}
+// Get narration with subtitles
+const result = await tts({
+  text: 'When lightning strikes...',
+  voice_id: engine.voice_id,
+  voice_type: voice.voice_type,
+  subtitle: true,
+})
+// result.audio_url (expires in 7 days)
+// result.duration_ms
+// result.srt (subtitle string when subtitle: true)
 ```
 
-- `voice_type` is `0` for a public voice or `1` for the user's own clone. Pass the numeric `voice_id` from the selected entry in `engines` together with the matching voice's `voice_type`.
-- Public voices are ranked by the number of recent users, highest first. Each voice lists its recommended engine first. In descending order of cost, the options are natural, expressive and standard narration. The first two are recommended for English.
-- For a free preview, play the recorded sample at `preview_url` with its signature intact. If the field is absent, mark the sample unavailable. Calling `tts` spends credits.
-- `duration_ms` is optional. If `seconds` is missing, measure the audio before placing the shot. The audio, duration and subtitles already reflect the selected speaking speed. Apply it only once.
-- `subtitle: true` requests SRT subtitles. If subtitle generation fails, the audio can still be ready with no `srt` field.
+- `voice_id` is a number taken from `engines[].voice_id`: pass the `voice_id` of the version you pick.
+- The version (`model_name`) affects quality and cost: `精准自然版`, `情感充沛版` and `标准朗读版`, in decreasing price. For English narration use `精准自然版` or `情感充沛版`.
+- To let users preview and compare voices, use `engines[].preview_url` (a pre-recorded sample, no Peanut Points charged); do not call `tts()` for previews.
 
-The signed `audio_url` is valid for seven days. Keep the full URL in the project file and snapshot. Submit the snapshot before expiry so the platform can copy the audio to long-term storage when it accepts the snapshot.
+The `audio_url` expires in 7 days. Write it into the project file and snapshot as-is; the platform converts it to permanent storage when it receives the snapshot.
 
 To change how shot length is calculated, start from the narration result. **Delegate to AI:**
 

@@ -22,23 +22,24 @@ Please add a tool the model can call to this Flow: [what it does, its inputs, wh
 
 ## Check the balance first
 
-**SDK call** · `getPointBalance({})`
+**SDK function:** `getPointBalance()`
 
-**Model tool** · `mcp__huasheng-tools__get_point_balance`
+**Model tool:** `get_point_balance`
 
 A Flow that dispatches many sub-agents or calls paid tools in bulk can spend all of a user's credits in minutes. Before starting batch work, check the balance:
 
 ```ts
 import { getPointBalance } from 'huasheng-flow-sdk'
 
-export async function checkBatchBalance(agentCount: number, costPerAgent: number) {
-  const { total_remain } = await getPointBalance({})
-  const estimatedCost = agentCount * costPerAgent
-  return { total_remain, estimatedCost, enough: total_remain >= estimatedCost }
+const { total_remain, package_remain, single_remain } = await getPointBalance({})
+
+const estimatedCost = agentCount * costPerAgent
+if (total_remain < estimatedCost) {
+  // Tell the user first; let them choose a smaller scope or top up
 }
 ```
 
-The lookup is read-only and free. `total_remain` excludes expired and frozen credits. Allow a margin for calls still running, which may be charged later. If `enough` is `false`, pause before dispatching, show the balance and estimate, and let the user decide whether to reduce the scope. If the lookup fails, tell the user the balance is temporarily unavailable.
+Compare against `total_remain` (usable credits after expired and excluding frozen). The call is read-only and costs nothing.
 
 ## Where to go next
 

@@ -87,19 +87,27 @@ For every error code and exit code, see the hs [error code reference](https://gi
 
 ## Validation failures
 
-If `notifyFlowProjectUpdated()` throws `SNAPSHOT_REJECTED`, inspect the field path in the message. If the agent called `notify_flow_project_updated`, inspect the tool result.
+When `notifyFlowProjectUpdated()` or the model's `notify_flow_project_updated` returns an error, the snapshot was rejected. The reason names the field path and what is wrong:
 
-1. Check the reported field against the [snapshot rules](snapshot.en.md#validation-and-rejection). For example, a cue with `start >= end` fails validation. Overlapping cues only trigger a warning.
-2. If adoption succeeded but saving failed (`stage` is `persist`), check access to the uploaded media. Look for the cause in the dev output or the optional `onSnapshotRejected` callback.
-3. Fix the source data, increment `revision`, save and notify the platform again.
+**Common validation issues:**
+
+| Issue | Error message |
+|---|---|
+| Missing `id`, `composition.size`, or `composition.duration` | Field path and "is required" |
+| `revision` decreased | "revision must not decrease" |
+| Invalid media URL (not https, unreadable domain) | Node name and "invalid media URL" |
+| `presentation.chapter.chapters` not ascending | "chapters must be ascending and within duration" |
+| `presentation.scripts.cues` overlap or `start >= end` | "cues must not overlap" |
+
+Inspect the error message, fix the project file, and notify again. During dev, the terminal and browser Trace page show the reason. Implement `onSnapshotRejected` on the provider to log every rejection during development (see [Project snapshot](snapshot.en.md)).
 
 **Delegate to AI:** share the rejected field path and a minimal redacted fixture, not the full project or a signed media URL. For example:
 
 ```text
-A snapshot was rejected: [the error message and field path, for example the second transcript cue starts and ends at the same time]. Find the code that writes these fields, reproduce it first with a failing test on a minimal fixture, then fix that writer without regenerating media. Use node_modules/huasheng-flow-sdk/docs/PROJECT-SNAPSHOT.md and the type declarations of the pinned version as the contract. Run bun test and bun run typecheck afterwards and tell me what you changed.
+A snapshot was rejected: [the error message and field path, for example two transcript cues overlap]. Find the code that writes these fields, reproduce it first with a failing test on a minimal fixture, then fix that writer without regenerating media. Use node_modules/huasheng-flow-sdk/docs/PROJECT-SNAPSHOT.md and the type declarations of the pinned version as the contract. Run bun test and bun run typecheck afterwards and tell me what you changed.
 ```
 
-Check that the fixture now passes and that the next accepted snapshot shows both lines at the correct times.
+Check that the fixture now passes and that the next accepted snapshot shows both lines at the correct times; a clean build alone does not tell you that.
 
 **Credits are spent during dev**
 

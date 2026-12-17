@@ -101,9 +101,10 @@ bun add --lockfile-only <package>
 | --- | --- | --- |
 | `CLAUDE_PLUGIN_ROOT` | 当前工作流的程序与资源 | 通过变量定位随包文件。本地开发容器中通常是 `/plugin`。 |
 | `CLAUDE_PROJECT_DIR` | 本期项目 | 保存 `doc.json`、本期素材和制作进度。本机默认在 `~/.hs/projects/<uuid>`。 |
-| `FLOW_USER_DIR` | 同一用户的共享数据 | 运行时提供时可保存栏目偏好。本机默认在 `~/.hs/users/<uid>`。 |
+| `FLOW_USER_DIR` | 同一用户在本工作流的跨项目数据 | 运行时提供时可保存栏目偏好，别的工作流读写不到。本机在 `~/.hs/users/<uid>/plugin-memory-data/<工作流 ID>/data`。 |
+| `FLOW_SHARED_USER_DIR` | 同一用户在你发布的所有工作流之间共享的数据 | 一个工作流保存的图片、视频要给你的另一个工作流用时写在这里，别的作者读写不到。本机所有工作流共用 `~/.hs/users/<uid>/plugin-shared-data/local`。 |
 
-代码读取环境变量，不写死上表中的路径。`FLOW_USER_DIR` 为空时只保存本期设置。可用时按工作流 ID 分目录，并发写入要加锁或原子更新。项目文件也要考虑工具和编辑器同时修改，默认模板的 `update` 会在锁内重读文件再保存。
+代码读取环境变量，不写死上表中的路径。`FLOW_USER_DIR` 为空时只保存本期设置；`FLOW_SHARED_USER_DIR` 为空时不共享。两个目录都可能被并发写入（`FLOW_SHARED_USER_DIR` 还会被你的几个工作流同时写），要加锁或原子更新。项目文件也要考虑工具和编辑器同时修改，默认模板的 `update` 会在锁内重读文件再保存。
 
 ## 接下来读什么
 

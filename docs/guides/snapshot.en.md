@@ -6,11 +6,11 @@ The project snapshot is what `getSnapshot()` returns: the video timeline and pre
 
 ## The snapshot contract
 
-In the [news brief example](https://github.com/huasheng-labs/huasheng-flows/blob/main/examples/news-brief/src/project.ts), `load` reads the project file. In `src/provider.ts`, `getSnapshot()` builds the timeline and the editor data from that same read.
+`getSnapshot()` is a method on `FlowProjectProvider` in `src/provider.ts`:
 
 ```ts
 import { serveFlowProject, type FlowProjectProvider } from 'huasheng-flow-sdk'
-import { load, toMt, presentation } from './project.ts'
+import { load, toMt } from './project.ts'
 
 const provider: FlowProjectProvider = {
   async getSnapshot() {
@@ -18,7 +18,10 @@ const provider: FlowProjectProvider = {
     return {
       revision: doc.revision,
       timeline: toMt(doc),
-      presentation: presentation(doc),
+      presentation: {
+        chapter: { chapters: [12.5, 40] },
+        scripts: { cues: [{ start: 0, end: 2.4, text: 'First line' }] },
+      },
     }
   },
 }
@@ -32,7 +35,7 @@ The snapshot has three fields:
 |---|---|---|
 | `revision` | number | Nonnegative integer that never decreases. Increase it when the data changes |
 | `timeline` | MTProject | The video: determines preview and export. Required fields: `id`, `composition.size`, `composition.duration` |
-| `presentation` | object | Optional. Chapters (`chapters: number[]`, ascending cut points excluding 0 and the end) and transcript (`scripts.cues`, each `{start, end, text}`, ideally in order without overlaps) |
+| `presentation` | object | Optional. Chapters (`chapters: number[]`, ascending cut points excluding 0 and the end) and transcript (`scripts.cues`, each `{start, end, text}` sorted and non-overlapping) |
 
 Derive the snapshot from the project file on every call; do not keep a separate "published" copy. For a new project with no clips yet, return a valid empty timeline. `null` explicitly means there is no snapshot; the page stays in full-screen chat. On a read error, throw instead of returning `null`, so the platform keeps the last good snapshot.
 
@@ -56,7 +59,7 @@ Save the project file with these placeholders and call `notifyFlowProjectUpdated
 
 **Step 2: Replace placeholders clip by clip**
 
-When narration finishes, add an `audio` node on a separate track and update the durations. Keep the visual placeholder in place. When a visual finishes, replace its placeholder with a `video` or `image` node with a `src`. Save and notify after each replacement.
+When narration finishes, replace the placeholder with an audio node and update durations. When a visual finishes, replace its placeholder with a `video` or `image` node with a `src`. Save and notify after each replacement.
 
 **Step 3: Mark failures**
 
@@ -85,30 +88,36 @@ Please make this Flow publish progressive snapshots: as soon as the storyboard i
 
 ## Validation and rejection
 
-The SDK validates the snapshot before returning it. The platform checks media URLs before adopting it and saves the adopted version in the background. The `stage` field tells you which step failed.
+The SDK validates the snapshot before returning it. Invalid snapshots are rejected; the page keeps the previous version. The reason is returned to the caller of `notifyFlowProjectUpdated()`.
 
-| Check | What to verify |
+Common validation failures:
+
+| Issue | Error |
 |---|---|
-| Project | Supply `timeline.id`, `timeline.composition.size` and `timeline.composition.duration`. Increase `revision` whenever project data changes. |
-| Media | In the cloud, use supported HTTPS URLs. Upload local files first and put the returned `url` in the snapshot. |
-| Chapters | Put cut points in `presentation.chapter.chapters` in strictly increasing order, excluding zero and the end of the video. |
-| Transcript | Every cue in `presentation.scripts.cues` must satisfy `0 <= start < end`. Overlapping or out-of-order cues generate a warning and are still accepted. |
+| Missing required fields (`id`, `composition.size`, `composition.duration`) | Field path and "is required" |
+| `revision` decreased | "revision must not decrease" |
+| Invalid URLs (not https, unreadable domain) | Node name and "invalid media URL" |
+| `presentation.chapter.chapters` not ascending or out of range | "chapters must be ascending and within duration" |
+| `presentation.scripts.cues` overlap or `start >= end` | "cues must not overlap" |
 
-**Delegate to AI** — Ask your coding assistant to add diagnostics.
+**Delegate to AI:** send this to your coding agent:
 
 ```text
-In src/provider.ts, add an onSnapshotRejected handler before serveFlowProject(provider). Write the event's version, stage and reason to stderr. Leave project data unchanged. Use the types in the pinned huasheng-flow-sdk package. Run bun run typecheck in hs flow shell.
+Please implement onSnapshotRejected on the provider in src/provider.ts and log error.message and error.detail for every rejection (with the SDK's log or stderr); do not change project data in the callback. Use the type declarations of the pinned version under node_modules/huasheng-flow-sdk/ for its signature. Then run bun run typecheck in hs flow shell.
 ```
 
-**Hands-on** — Add this optional handler to the provider above before calling `serveFlowProject(provider)`.
+**Hands-on:** implement `onSnapshotRejected` on the provider to see rejections during development:
 
 ```ts
-provider.onSnapshotRejected = ({ version, stage, reason }) => {
-  console.error('Snapshot', version, stage, reason)
+const provider: FlowProjectProvider = {
+  async getSnapshot() { /* ... */ },
+  async onSnapshotRejected(error, context) {
+    console.error('Snapshot rejected:', error.message, error.detail)
+  },
 }
 ```
 
-For `adopt`, the platform declined the snapshot. Check the field in `reason` and fix the writer. For `persist`, the platform accepted the snapshot but could not save it. Check that the uploaded files exist and can be read. The platform already records the reason, so avoid duplicating it through `log.*`.
+This callback is optional; it only logs the rejection. Fix the project file to make the next snapshot valid.
 
 ## Where to go next
 

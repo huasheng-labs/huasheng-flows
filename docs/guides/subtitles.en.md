@@ -23,19 +23,9 @@ Your html clips have text, or you burned captions into the video yourself. Do NO
 
 Set both `timeline.subtitles` (srt/vtt/ass file) and `presentation.scripts`, generated from the same timed sentences. Update both together when the user changes text.
 
-This 7.2-second snapshot uses one video clip and two transcript cues. Replace the sample addresses with a video of at least 7.2 seconds and its matching SRT file. Use URLs the platform can read. When editing an existing project, increment its current `revision`.
-
 ```json
 {
-  "revision": 1,
-  "timeline": {
-    "id": "main",
-    "composition": { "size": [1920, 1080], "duration": 7.2 },
-    "timelines": [
-      { "nodes": [{ "type": "video", "src": "https://boss.hdslb.com/.../scene.mp4", "duration": 7.2 }] }
-    ],
-    "subtitles": [{ "src": "https://boss.hdslb.com/.../voice.srt" }]
-  },
+  "subtitles": [{ "src": "https://boss.hdslb.com/.../voice.srt" }],
   "presentation": {
     "scripts": {
       "cues": [

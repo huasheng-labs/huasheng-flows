@@ -10,7 +10,7 @@
 
 **模型工具：** `material_search`
 
-按画面描述检索视频素材。把配音时长（毫秒）传给 `duration_ms`，过滤掉明显过短的素材。`recall_material_source` 决定检索范围。
+按画面描述检索素材。`recall_material_source` 标志控制检索范围：
 
 | 标志 | 检索什么 |
 |---|---|
@@ -18,7 +18,7 @@
 | `1` | 只检索用户自己上传的素材 |
 | `2` | 检索用户素材和云端素材 |
 
-用 `is_my_upload` 判断来源。云端素材会省略这个字段。
+结果带 `is_my_upload` 来区分来源：
 
 ```ts
 import { materialSearch } from 'huasheng-flow-sdk'
@@ -30,12 +30,17 @@ const result = await materialSearch({
 })
 
 for (const clip of result.candidates) {
-  const source = clip.is_my_upload ? 'user' : 'cloud'
-  console.log(clip.clip_id, source, clip.duration_ms)
+  // clip.video_url: 云端的是永久地址，is_my_upload 的是 24 小时临时地址
+  // clip.is_my_upload: 用户素材为 true，云端素材为 false
+  // clip.duration_ms, clip.cover_url, clip.description
 }
 ```
 
-选中素材后，把 `clip.video_url` 写入画面节点的 `src`。如果 `candidates` 为空，换个说法描述画面，或放宽 `requirement` 再查。
+**地址有效期：**
+- 云端素材（`is_my_upload: false` 或没写）：永久地址
+- 用户上传素材（`is_my_upload: true`）：临时地址，24 小时后过期
+
+临时地址要在过期前提交进快照；平台会永久存储它们。
 
 ## 图片和视频生成
 
@@ -43,21 +48,19 @@ for (const clip of result.candidates) {
 
 **模型工具：** `image_generation`、`video_generation`
 
-以下示例使用 [SDK 0.6.28](https://github.com/huasheng-labs/huasheng-flows/blob/main/reference/sdk/0.6.28/index.d.ts#L984-L999) 的图片生成参数。运行会消耗积分。先按项目锁定的 SDK 核对可用的模型和宽高比。
+用提示词生成图片或视频。两者都返回能直接用的地址：
 
 ```ts
 import { imageGeneration } from 'huasheng-flow-sdk'
 
-const { image_urls } = await imageGeneration({
-  model: 'doubao-seedream-5-0-flash-260915',
+const result = await imageGeneration({
   prompt: 'A lightning strike over a city',
-  ratio: '16:9',
+  size: [1920, 1080],
 })
-const imageUrl = image_urls[0]
-if (!imageUrl) throw new Error('No image returned')
+// result.image_url
 ```
 
-把 `imageUrl` 写入图片节点的 `src`。生成视频时，按 [视频生成参数](https://github.com/huasheng-labs/huasheng-flows/blob/main/reference/sdk/0.6.28/index.d.ts#L1000-L1036) 调用 `videoGeneration()`，把返回的 `video_url` 写入视频节点的 `src`。
+返回的地址遵循同样规则：在过期前写进快照，平台会存储。
 
 ## 上传本地文件
 
@@ -65,64 +68,48 @@ if (!imageUrl) throw new Error('No image returned')
 
 **模型工具：** `oss_upload_presign`
 
-给云端快照使用的本地文件要先上传。下面用当前项目目录里的小文件 `output.mp4` 演示。先申请签名，再用同一份文件内容和返回的请求头执行 PUT。
+沙箱里生成的文件（录制、合成）要上传后才能用进快照：
 
 ```ts
-import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { ossUploadPresign } from 'huasheng-flow-sdk'
 
-const dir = process.env.CLAUDE_PROJECT_DIR
-if (!dir) throw new Error('Missing CLAUDE_PROJECT_DIR')
-const bytes = await readFile(join(dir, 'output.mp4'))
-const signed = await ossUploadPresign({
-  size: bytes.length,
-  md5: createHash('md5').update(bytes).digest('hex'),
-  file_name: 'output.mp4',
-  content_type: 'video/mp4',
+const result = await ossUploadPresign({
+  file_path: '/workspace/projects/2233/output.mp4',
 })
-const response = await fetch(signed.upload_url, {
-  method: 'PUT',
-  headers: signed.headers,
-  body: bytes,
-  redirect: 'error',
-})
-if (!response.ok) throw new Error(`Upload failed: HTTP ${response.status}`)
-const videoUrl = signed.url
+// result.url: 永久地址
 ```
 
-上传成功后，把 `videoUrl` 写进项目文件和快照，在 `signed.expires_at`（Unix 秒）前提交。签名地址不要写进日志。本地 `hs flow dev` 预览也接受项目内的相对路径。
+把返回的 `url` 写进项目文件和快照。本地路径只在 `hs flow dev` 预览里能用；云端项目需要上传后的地址。
 
 ## 录制 HTML 动画
 
 **命令：** `html-to-video`
 
-在项目目录或用户目录中准备 `slides/index.html`，从 `slides` 的上级目录运行以下命令，录制 8 秒画面。在 `hs flow dev` 里会把站点打包上传，请先移走私有文件。
+在沙箱里把 HTML 页面录成视频。用它做带文字、图形或脚本的动画分镜：
 
 ```bash
 html-to-video ./slides --width 1920 --height 1080 --duration-ms 8000
 ```
 
-从 stdout 读取一行 JSON，检查退出码和 `ok`。成功后把 `video_url`（WebM）写进 `video` 节点。加 `--out slides.webm` 可下载到本地，用 `--out slides.mp4` 则下载 `mp4_url` 对应的 HEVC 版本。
+命令往 stdout 输出 JSON，带 `video_url`（webm，带透明通道）。传 `--out <path>` 可以下载到本地。按成片尺寸录制页面；动画播放指定时长。
 
-页面要在约 10 秒内加载完。站点内的图片、字体和脚本用相对路径，站点外的资源用允许跨域的永久 HTTPS 地址。完整选项见 `html-to-video --help`，录制代码可对照[示例工作流](https://github.com/huasheng-labs/huasheng-flows/tree/main/examples/)。
+页面要在约 10 秒内加载完。相对路径能用（图片、字体、脚本）；目录成为站点根。录完后，用 `video` 节点把视频放进时间线。见 `html-to-video --help` 完整选项。[示例工作流](https://github.com/huasheng-labs/huasheng-flows/tree/main/examples/)都用这条命令录制画面，可以对照它们的录制代码。
 
 ## 媒体地址规则
 
-**原样使用平台工具返回的地址。** 在有效期内直接使用，保留查询参数，无需重新上传。
+**原样使用平台工具返回的地址。** 不要改、不要重新上传、不要去掉查询参数。
 
 | 地址类型 | 有效期 | 怎么做 |
 |---|---|---|
-| 云端素材、生成的图片、HTML 录制结果 | 永久 | 直接用 |
-| TTS `audio_url` | 7 天 | 过期前提交快照 |
-| 检索到的本人素材（`is_my_upload: true`） | 24 小时 | 过期前提交快照 |
-| 生成的视频 `video_url` | 约 2 小时 | 过期前提交快照 |
-| 上传文件的读取地址 `url` | 到 `expires_at` | 上传成功后、过期前提交快照 |
+| 云端素材地址 | 永久 | 直接用 |
+| TTS `audio_url` | 7 天 | 在过期前提交进快照；平台会存储 |
+| 用户素材地址（`is_my_upload: true`） | 24 小时 | 在过期前提交进快照；平台会存储 |
+| 生成的图片/视频 | 不定 | 在过期前提交进快照；平台会存储 |
+| 上传的文件（`oss_upload_presign`） | 永久 | 直接用 |
 
-平台会转存快照中渲染需要的临时资源，包括视频、音频、图片和字幕的 `src`。保存成功后，原地址过期不影响这一版。放在 `userData.htmlUrl` 的 HTML 不会转存。
+平台收到带临时地址的快照时，会下载并转成永久存储。之后，项目文件能继续用原地址；平台知道它们映射到存储的文件。
 
-如果插件或其他工具以后还要读取文件，在有效期内把文件保存在项目目录。再次使用已过期的地址可能导致快照被拒收。自己上传的文件需要重新上传才能取得新地址。详见[资源地址](https://github.com/huasheng-labs/huasheng-flows/blob/main/reference/sdk/0.6.28/PLUGIN-SPEC.md#资源地址)。
+如果插件自己过期后还需要文件内容，在有效期内下载到项目目录，或重新调工具拿新地址。
 
 **绝不在代码里放 API 密钥或凭据。** 运行时给所有平台工具和 SDK 函数提供身份验证。
 

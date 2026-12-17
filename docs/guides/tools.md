@@ -22,23 +22,24 @@
 
 ## 先查余额
 
-**SDK 调用**　`getPointBalance({})`
+**SDK 函数：** `getPointBalance()`
 
-**模型工具**　`mcp__huasheng-tools__get_point_balance`
+**模型工具：** `get_point_balance`
 
 派很多子 agent 或批量调付费工具的工作流，能在几分钟内花光用户的积分。开始批量工作前，先查余额：
 
 ```ts
 import { getPointBalance } from 'huasheng-flow-sdk'
 
-export async function checkBatchBalance(agentCount: number, costPerAgent: number) {
-  const { total_remain } = await getPointBalance({})
-  const estimatedCost = agentCount * costPerAgent
-  return { total_remain, estimatedCost, enough: total_remain >= estimatedCost }
+const { total_remain, package_remain, single_remain } = await getPointBalance({})
+
+const estimatedCost = agentCount * costPerAgent
+if (total_remain < estimatedCost) {
+  // 先告诉用户；让他们选小一点的范围或充值
 }
 ```
 
-查询只读，不花积分。`total_remain` 已去掉过期和冻结的积分，进行中的调用可能还没扣款，估算时要留余量。若 `enough` 为 `false`，先暂停派发，告诉用户余额和预计花费，让用户决定是否缩小范围。查询失败时提示余额暂时查不到。
+用 `total_remain` 比较（扣除过期和冻结后的可用积分）。调用只读、不花积分。
 
 ## 接下来读什么
 

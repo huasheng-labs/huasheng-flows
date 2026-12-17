@@ -23,19 +23,9 @@
 
 同时设 `timeline.subtitles`（srt/vtt/ass 文件）和 `presentation.scripts`，从同一份逐句时间戳生成。用户改字时一起改。
 
-下面的快照包含一段 7.2 秒的视频和两句文稿。把两个示例地址换成平台可读取的视频和配套 SRT 文件地址，视频至少要有 7.2 秒。更新已有项目时，在当前 `revision` 基础上递增。
-
 ```json
 {
-  "revision": 1,
-  "timeline": {
-    "id": "main",
-    "composition": { "size": [1920, 1080], "duration": 7.2 },
-    "timelines": [
-      { "nodes": [{ "type": "video", "src": "https://boss.hdslb.com/.../scene.mp4", "duration": 7.2 }] }
-    ],
-    "subtitles": [{ "src": "https://boss.hdslb.com/.../voice.srt" }]
-  },
+  "subtitles": [{ "src": "https://boss.hdslb.com/.../voice.srt" }],
   "presentation": {
     "scripts": {
       "cues": [

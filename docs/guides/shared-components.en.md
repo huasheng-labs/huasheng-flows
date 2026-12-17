@@ -28,35 +28,28 @@ Only component version tags work. A branch such as `#main` installs the root of 
 
 ## Register it in code
 
-The example uses SDK 0.6.28 and voice-picker 2.5.3. Save it as `src/voice-picker.ts`. In `src/flow.ts`, call `registerProjectVoicePicker(server, readVoice, saveVoice)` when creating the MCP server. Implement `readVoice` to read the current voice from the project file (return `null` if unset) and `saveVoice` to write the choice back. The starter already includes the peer dependencies `@modelcontextprotocol/server` and `zod`.
+A component exports a `registerXxx(server, options)` function. Call it in the MCP server that declares your model tools:
 
 ```ts
-import type { McpServer } from '@modelcontextprotocol/server'
-import { registerVoicePicker, type VoiceRef } from '@huasheng-labs/voice-picker'
-import { listVoices } from 'huasheng-flow-sdk'
+// src/flow.ts
+import { registerVoicePicker } from '@huasheng-labs/voice-picker'
 
-export function registerProjectVoicePicker(
-  server: McpServer,
-  readVoice: () => VoiceRef | null,
-  saveVoice: (choice: VoiceRef) => Promise<void>,
-) {
-  registerVoicePicker(server, {
-    listPublicVoices: async () => (await listVoices({ voice_type: 0 })).voices,
-    listClonedVoices: async () => (await listVoices({ voice_type: 1 })).voices,
-    getCurrentVoice: readVoice,
-    volume: false,
-    resourceDomains: ['https://boss.hdslb.com', 'https://jssz-boss.hdslb.com', 'https://i0.hdslb.com'],
-    onConfirm: async ({ engine, voice }) => {
-      await saveVoice({ voice_id: engine.voice_id, voice_type: voice.voice_type })
-      return `Narration voice confirmed: ${voice.name}`
-    },
-  })
-}
+registerVoicePicker(server, {
+  // Convert the SDK's listVoices() results to the component's Voice type; see the package README
+  listPublicVoices: () => loadVoices(0),
+  listClonedVoices: () => loadVoices(1),
+  onConfirm: async ({ engine, voice }) => {
+    // Save the chosen voice to the project file, not just in memory
+    await saveVoice({ voice_id: engine.voice_id, voice_type: voice.voice_type })
+    return `Narration voice confirmed: ${voice.name}`
+  },
+  resourceUri: `ui://${pluginId}/voice-picker.html`,
+})
 ```
 
-The component registers the card, its `ui://` resource and its tools. Set `resourceDomains` to the trusted origins serving your covers and audio samples, including `https://`. The host blocks undeclared origins. This example saves only the voice, so it hides the volume slider. See [Keep the decision after reload](gui.en.md#keep-the-decision-after-reload).
+After registration, the component declares the card page, the `ui://` resource and the card-only tools itself. You supply the card's data (such as the voice list and preview audio) with the SDK's official functions; the component does not call platform tools on its own. Save the decision to the project file, for the same reasons as in [Let a user confirm a plan with a card](gui.en.md#keep-the-decision-after-reload).
 
-**Audition with recorded samples only.** Preserve each engine’s optional `preview_url` with its signature. Omit `previewVoice` to avoid paid synthesis. Test with two voices. One should play its sample and the other should have no sample and never trigger synthesis. Confirm a choice and reopen the project to verify it persisted. [See the tier list implementation](https://github.com/huasheng-labs/huasheng-flows/blob/main/examples/tier-list/src/flow.ts#L588-L625)
+**Audition with recorded samples only.** Pass each engine’s optional `preview_url` through and omit a synthesis callback. Test two fixtures. A sample plays when present and a missing sample never triggers synthesis. Confirm a choice and reopen the project to verify it persisted. [See the tier list implementation](https://github.com/huasheng-labs/huasheng-flows/blob/main/examples/tier-list/src/flow.ts#L588-L605)
 
 ## Tell the agent when to call it
 
@@ -70,14 +63,14 @@ If the main agent's frontmatter narrows its tools with `tools:`, add the compone
 
 ## Packaging and the cloud
 
-No extra configuration is needed. `hs flow pack` runs the build first, which bundles the component and its dependencies into `dist/`. The cloud sandbox runs only the packaged output and installs no npm dependencies. The sandbox already has the component at run time. Fetching voice lists, loading remote covers and playing audio samples still require network access.
+No extra configuration is needed. `hs flow pack` runs the build first, which bundles the component and its dependencies into `dist/`. The cloud sandbox runs only the packaged output and installs no npm dependencies. A component needs the network only during development and builds, not at run time.
 
 ## Delegate the integration to AI
 
 **Delegate to AI:** open the Flow project in your coding agent and send it this:
 
 ```text
-Please integrate the shared component [package name, for example voice-picker] into this Flow. Components are not on npm; install by git tag. Find its latest version tag (like voice-picker-v2.5.3) at https://github.com/huasheng-labs/huasheng-flows/tags or in the component's CHANGELOG.md, run bun add --lockfile-only @huasheng-labs/[package name]@github:huasheng-labs/huasheng-flows#[version tag] in the Flow source directory, then restart hs flow dev. Read node_modules/@huasheng-labs/[package name]/README.md and register it with its registerXxx(server, options) in the MCP server that declares the model tools. Fetch the option data with the official functions of the SDK installed in this project (the version pinned in flow.runtime.json), without guessing APIs from memory, and save the user's choice to the project file. For voice-picker, preserve engines[].preview_url and set resourceDomains to the actual trusted origins. Do not call tts for previews or provide previewVoice. State in the main agent instructions when to call the tool; if tools: narrows the tool list, add it. Run bun run typecheck in hs flow shell, stop dev and run hs flow pack, then tell me which files changed and how to check it on the dev page. Do not publish.
+Please integrate the shared component [package name, for example voice-picker] into this Flow. Components are not on npm; install by git tag. Find its latest version tag (like voice-picker-v2.5.3) at https://github.com/huasheng-labs/huasheng-flows/tags or in the component's CHANGELOG.md, run bun add --lockfile-only @huasheng-labs/[package name]@github:huasheng-labs/huasheng-flows#[version tag] in the Flow source directory, then restart hs flow dev. Read node_modules/@huasheng-labs/[package name]/README.md and register it with its registerXxx(server, options) in the MCP server that declares the model tools. Fetch the option data with the official functions of the SDK installed in this project (the version pinned in flow.runtime.json), without guessing APIs from memory, and save the user's choice to the project file. State in the main agent instructions when to call the tool; if tools: narrows the tool list, add it. Run bun run typecheck in hs flow shell, stop dev and run hs flow pack, then tell me which files changed and how to check it on the dev page. Do not publish.
 ```
 
 **Hands-on:** follow the "Install", "Register it in code" and "Tell the agent when to call it" sections above.
@@ -90,7 +83,7 @@ When it is done, open the card in `hs flow dev`, confirm once, reload the page a
 |---|---|---|
 | dev stops with `FLOW_LOCK_OUTDATED` | `package.json` changed but `bun.lock` did not | Run `bun add --lockfile-only @huasheng-labs/<package>@github:huasheng-labs/huasheng-flows#<package>-v<version>` again with the same git spec, then restart dev |
 | Module not found in the cloud | Packed without rebuilding after changing dependencies | Run `hs flow pack` again and check that `dist/` has the new code |
-| Covers or audio samples fail to load and the browser reports a CSP violation | A resource origin is missing | Add the trusted origin to `resourceDomains` |
+| Remote images in the card show only placeholders | The remote image domains are not declared | Set the resource domain option described in the package README |
 | Installed, but the agent never calls it | The agent instructions do not mention it, or `tools:` leaves it out | Add a usage line to the main agent instructions and check `tools:` |
 
 ## Contributing a component

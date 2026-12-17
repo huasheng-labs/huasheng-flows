@@ -28,35 +28,28 @@ bun add --lockfile-only @huasheng-labs/voice-picker@github:huasheng-labs/huashen
 
 ## 在代码里注册
 
-示例使用 SDK 0.6.28 和 voice-picker 2.5.3。把代码保存到 `src/voice-picker.ts`，在 `src/flow.ts` 里创建 MCP 服务时调用 `registerProjectVoicePicker(server, readVoice, saveVoice)`。按项目文件格式实现 `readVoice`（读取当前音色，未选时返回 `null`）和 `saveVoice`（写回用户的选择）。模板已包含组件所需的依赖 `@modelcontextprotocol/server` 和 `zod`。
+组件导出一个 `registerXxx(server, options)` 函数。在声明模型工具的 MCP 服务里调用它：
 
 ```ts
-import type { McpServer } from '@modelcontextprotocol/server'
-import { registerVoicePicker, type VoiceRef } from '@huasheng-labs/voice-picker'
-import { listVoices } from 'huasheng-flow-sdk'
+// src/flow.ts
+import { registerVoicePicker } from '@huasheng-labs/voice-picker'
 
-export function registerProjectVoicePicker(
-  server: McpServer,
-  readVoice: () => VoiceRef | null,
-  saveVoice: (choice: VoiceRef) => Promise<void>,
-) {
-  registerVoicePicker(server, {
-    listPublicVoices: async () => (await listVoices({ voice_type: 0 })).voices,
-    listClonedVoices: async () => (await listVoices({ voice_type: 1 })).voices,
-    getCurrentVoice: readVoice,
-    volume: false,
-    resourceDomains: ['https://boss.hdslb.com', 'https://jssz-boss.hdslb.com', 'https://i0.hdslb.com'],
-    onConfirm: async ({ engine, voice }) => {
-      await saveVoice({ voice_id: engine.voice_id, voice_type: voice.voice_type })
-      return `已确认口播：${voice.name}`
-    },
-  })
-}
+registerVoicePicker(server, {
+  // 把 SDK listVoices() 的结果转成组件的 Voice 类型，见包的 README
+  listPublicVoices: () => loadVoices(0),
+  listClonedVoices: () => loadVoices(1),
+  onConfirm: async ({ engine, voice }) => {
+    // 把用户选的音色写进项目文件，不要只留在内存里
+    await saveVoice({ voice_id: engine.voice_id, voice_type: voice.voice_type })
+    return `已确认口播：${voice.name}`
+  },
+  resourceUri: `ui://${pluginId}/voice-picker.html`,
+})
 ```
 
-组件会注册卡片、`ui://` 资源和工具。按封面和样音的实际来源填写 `resourceDomains`，只列出需要的可信来源，包含 `https://`。宿主会拦截未声明的来源。示例只保存音色，因此关闭了音量滑杆。另见[刷新后保留决定](gui.md#刷新后保留决定)。
+注册之后，卡片页面、`ui://` 资源和卡片专用的工具都由组件自己声明。卡片的数据来源（比如音色列表、试听音频）由你用 SDK 的官方函数取，组件本身不调平台工具。确认结果要写进项目文件，理由和[用卡片让用户确认方案](gui.md#刷新后保留决定)一样。
 
-**只用预录样音试听**　保留每个音色版本可选的 `preview_url` 和签名，省略 `previewVoice`，避免为试听付费合成。用两条模拟数据检查，有样音时能播放，缺样音时不发起合成。确认选择后重开项目，核对音色仍然正确。[看排行榜实现](https://github.com/huasheng-labs/huasheng-flows/blob/main/examples/tier-list/src/flow.ts#L588-L625)
+**只用预录样音试听**　保留每个音色版本可选的 `preview_url`，不要提供付费合成回调。用两条模拟数据检查，有样音时能播放，缺样音时不发起合成。确认选择后重开项目，核对音色仍然正确。[看排行榜实现](https://github.com/huasheng-labs/huasheng-flows/blob/main/examples/tier-list/src/flow.ts#L588-L605)
 
 ## 告诉 agent 什么时候调用
 
@@ -70,14 +63,14 @@ export function registerProjectVoicePicker(
 
 ## 打包与云端
 
-不需要额外配置。`hs flow pack` 先运行构建，把组件连同它的依赖一起打进 `dist/`。云端沙箱只跑打包产物，不安装 npm 依赖。运行时无需再下载组件。获取音色列表、加载远程封面和播放样音仍需访问相应服务。
+不需要额外配置。`hs flow pack` 先运行构建，把组件连同它的依赖一起打进 `dist/`。云端沙箱只跑打包产物，不安装 npm 依赖。组件只在开发和构建时需要网络，运行时不需要。
 
 ## 交给 AI 接入
 
 **交给 AI**：在编程助手里打开工作流项目，把这段发给它：
 
 ```text
-请给这个工作流接入公共组件 ［包名，例如 voice-picker］。组件不在 npm 上，按 git 标签安装：从 https://github.com/huasheng-labs/huasheng-flows/tags 或组件的 CHANGELOG.md 找到它最新的版本标签（形如 voice-picker-v2.5.3），在工作流源码目录运行 bun add --lockfile-only @huasheng-labs/［包名］@github:huasheng-labs/huasheng-flows#［版本标签］，然后重启 hs flow dev。读 node_modules/@huasheng-labs/［包名］/README.md，按它的 registerXxx(server, options) 在声明模型工具的 MCP 服务里注册；选项里的数据用项目已安装 SDK（flow.runtime.json 锁定的版本）的官方函数取，不要凭记忆猜接口，用户的选择写进项目文件。接入 voice-picker 时保留 engines[].preview_url，按实际来源设置 resourceDomains，不要为试听调用 tts 或提供 previewVoice。在主 agent 指令里写清这个工具什么时候调用；如果 tools: 收窄了工具，把它加进去。在 hs flow shell 里跑 bun run typecheck，停掉 dev 后运行 hs flow pack，告诉我改了哪些文件、怎么在 dev 页面上验收。不要发布。
+请给这个工作流接入公共组件 ［包名，例如 voice-picker］。组件不在 npm 上，按 git 标签安装：从 https://github.com/huasheng-labs/huasheng-flows/tags 或组件的 CHANGELOG.md 找到它最新的版本标签（形如 voice-picker-v2.5.3），在工作流源码目录运行 bun add --lockfile-only @huasheng-labs/［包名］@github:huasheng-labs/huasheng-flows#［版本标签］，然后重启 hs flow dev。读 node_modules/@huasheng-labs/［包名］/README.md，按它的 registerXxx(server, options) 在声明模型工具的 MCP 服务里注册；选项里的数据用项目已安装 SDK（flow.runtime.json 锁定的版本）的官方函数取，不要凭记忆猜接口，用户的选择写进项目文件。在主 agent 指令里写清这个工具什么时候调用；如果 tools: 收窄了工具，把它加进去。在 hs flow shell 里跑 bun run typecheck，停掉 dev 后运行 hs flow pack，告诉我改了哪些文件、怎么在 dev 页面上验收。不要发布。
 ```
 
 **自己动手**：按上面「安装」「在代码里注册」「告诉 agent 什么时候调用」三节操作。
@@ -90,7 +83,7 @@ export function registerProjectVoicePicker(
 |---|---|---|
 | dev 停在 `FLOW_LOCK_OUTDATED` | 改了 `package.json`，`bun.lock` 没跟着更新 | 用同一个 git 地址重新运行 `bun add --lockfile-only @huasheng-labs/<包名>@github:huasheng-labs/huasheng-flows#<包名>-v<版本>`，再重启 dev |
 | 云端报找不到模块 | 改完依赖没重新构建就打包 | 重新运行 `hs flow pack`，确认 `dist/` 里有新代码 |
-| 远程封面或样音加载失败，浏览器报告 CSP 拦截 | 资源来源没有声明 | 把对应的可信来源加入 `resourceDomains` |
+| 卡片里的远程图片只显示占位 | 远程图片的域名没有声明 | 按包的 README 设置资源域名选项 |
 | 装了但 agent 不调用 | agent 指令里没写用法，或 `tools:` 没有包含它 | 在主 agent 指令里加一句用法，并检查 `tools:` |
 
 ## 贡献新组件
